@@ -1,0 +1,868 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سلسلة بايثون | AlgoStudio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@300;400;500;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#080b14;
+    --bg-panel:#0f1524;
+    --bg-panel-2:#131b2e;
+    --line:#1e2a45;
+    --py-blue:#4b8bbe;
+    --py-blue-bright:#6fb3e0;
+    --py-yellow:#ffd43b;
+    --mint:#34d399;
+    --coral:#f87171;
+    --violet:#a78bfa;
+    --text:#e7ecf5;
+    --muted:#8b98b8;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg-deep);
+    color:var(--text);
+    font-family:'Tajawal',sans-serif;
+    line-height:1.9;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* ---------- Tech background ---------- */
+  .bg-grid{
+    position:fixed; inset:0; z-index:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:42px 42px;
+    opacity:.35;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 20%, black 40%, transparent 90%);
+  }
+  .bg-glow{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(600px 400px at 12% 8%, rgba(75,139,190,.20), transparent 60%),
+      radial-gradient(700px 500px at 88% 30%, rgba(255,212,59,.10), transparent 60%),
+      radial-gradient(600px 600px at 50% 90%, rgba(52,211,153,.10), transparent 60%);
+  }
+  .bg-code{
+    position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:.08;
+    font-family:'Fira Code',monospace; font-size:14px; color:var(--py-blue-bright); white-space:pre; line-height:1.6;
+    direction:ltr; text-align:left;
+  }
+  .bg-code span{position:absolute; animation:drift 40s linear infinite;}
+  @keyframes drift{ from{transform:translateY(0);} to{transform:translateY(-1200px);} }
+
+  .wrap{position:relative; z-index:1; max-width:980px; margin:0 auto; padding:0 20px 100px;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:70px 0 50px; text-align:center; position:relative;
+  }
+  .hero .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(75,139,190,.12); border:1px solid rgba(75,139,190,.4);
+    color:var(--py-blue-bright); padding:7px 18px; border-radius:999px;
+    font-size:13px; font-weight:700; letter-spacing:.5px; margin-bottom:22px;
+    font-family:'Fira Code',monospace;
+  }
+  .hero h1{
+    font-family:'Cairo',sans-serif; font-weight:900; font-size:clamp(32px,6vw,58px);
+    margin:0 0 14px; line-height:1.25;
+    background:linear-gradient(90deg,#fff, var(--py-blue-bright) 55%, var(--py-yellow));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.sub{color:var(--muted); font-size:18px; max-width:560px; margin:0 auto 30px;}
+  .hero-stats{display:flex; justify-content:center; gap:14px; flex-wrap:wrap;}
+  .stat-chip{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:14px;
+    padding:12px 20px; min-width:110px;
+  }
+  .stat-chip b{display:block; font-family:'Cairo',sans-serif; font-size:22px; color:var(--py-yellow);}
+  .stat-chip span{font-size:12px; color:var(--muted);}
+
+  /* ---------- TOC ---------- */
+  .toc{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:20px;
+    padding:22px 24px; margin:40px 0 60px;
+  }
+  .toc h3{font-family:'Cairo',sans-serif; margin:0 0 16px; font-size:16px; color:var(--py-blue-bright); display:flex; align-items:center; gap:8px;}
+  .toc-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px;}
+  .toc-grid a{
+    display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text);
+    background:var(--bg-panel-2); border:1px solid var(--line); border-radius:10px;
+    padding:10px 12px; font-size:13.5px; transition:.2s;
+  }
+  .toc-grid a:hover{border-color:var(--py-blue); transform:translateX(-3px);}
+  .toc-grid a .n{
+    font-family:'Fira Code',monospace; color:var(--bg-deep); background:var(--py-yellow);
+    width:24px; height:24px; border-radius:7px; display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; flex-shrink:0;
+  }
+
+  /* ---------- Lesson card (code-editor style) ---------- */
+  .lesson{
+    margin-bottom:56px; scroll-margin-top:24px;
+  }
+  .win{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:16px;
+    overflow:hidden; box-shadow:0 20px 50px -20px rgba(0,0,0,.6);
+  }
+  .win-top{
+    display:flex; align-items:center; gap:10px; padding:12px 18px;
+    background:var(--bg-panel-2); border-bottom:1px solid var(--line);
+  }
+  .dot{width:11px; height:11px; border-radius:50%;}
+  .dot.r{background:#ff5f56;} .dot.y{background:#ffbd2e;} .dot.g{background:#27c93f;}
+  .win-top .fname{
+    font-family:'Fira Code',monospace; font-size:12.5px; color:var(--muted); margin-inline-start:10px; direction:ltr;
+  }
+  .win-body{padding:28px 26px;}
+
+  .lesson-head{display:flex; align-items:center; gap:14px; margin-bottom:6px;}
+  .lesson-num{
+    font-family:'Cairo',sans-serif; font-weight:900; font-size:28px; color:var(--py-yellow);
+    background:rgba(255,212,59,.08); border:1px solid rgba(255,212,59,.3);
+    width:52px; height:52px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .lesson-head h2{font-family:'Cairo',sans-serif; font-weight:800; font-size:24px; margin:0; color:#fff;}
+  .lesson-head .icon{font-size:26px;}
+
+  .goal{
+    display:flex; gap:12px; align-items:flex-start; background:rgba(75,139,190,.08);
+    border:1px solid rgba(75,139,190,.25); border-radius:12px; padding:14px 16px; margin:18px 0 22px;
+  }
+  .goal b{color:var(--py-blue-bright); font-family:'Cairo',sans-serif;}
+
+  h3.sec{
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:17px; color:var(--py-blue-bright);
+    display:flex; align-items:center; gap:8px; margin:26px 0 12px;
+  }
+  h3.sec::before{content:''; width:6px; height:18px; background:var(--py-yellow); border-radius:3px; display:inline-block;}
+
+  p{color:#d5dcec; margin:8px 0;}
+
+  code.pill{
+    font-family:'Fira Code',monospace; background:var(--bg-panel-2); border:1px solid var(--line);
+    padding:2px 7px; border-radius:6px; color:var(--py-yellow); font-size:13.5px; direction:ltr; display:inline-block;
+  }
+
+  pre.code{
+    direction:ltr; text-align:left; font-family:'Fira Code',monospace; font-size:13.5px;
+    background:#0b1020; border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+    overflow-x:auto; margin:10px 0; color:#dbe4f5; line-height:1.7;
+  }
+  pre.code .kw{color:var(--violet);}
+  pre.code .fn{color:var(--py-blue-bright);}
+  pre.code .str{color:var(--mint);}
+  pre.code .num{color:var(--py-yellow);}
+  pre.code .cm{color:var(--muted); font-style:italic;}
+
+  .output{
+    direction:ltr; text-align:left; font-family:'Fira Code',monospace; font-size:13px;
+    background:#05170d; border:1px solid rgba(52,211,153,.35); border-radius:10px;
+    padding:12px 16px; color:#8ff3c8; margin:8px 0;
+  }
+  .output::before{content:'▸ الناتج على الشاشة'; direction:rtl; display:block; font-family:'Tajawal'; color:var(--mint); font-size:11px; margin-bottom:6px;}
+
+  table.cmp{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px;}
+  table.cmp th{background:var(--bg-panel-2); color:var(--py-yellow); padding:10px 12px; font-family:'Cairo'; font-size:13.5px;}
+  table.cmp td{padding:9px 12px; border-top:1px solid var(--line); color:#d5dcec;}
+  table.cmp tr:hover td{background:rgba(75,139,190,.06);}
+
+  .note{
+    display:flex; gap:12px; background:rgba(255,212,59,.07); border:1px solid rgba(255,212,59,.28);
+    border-radius:12px; padding:14px 16px; margin:16px 0;
+  }
+  .note.warn{background:rgba(248,113,113,.08); border-color:rgba(248,113,113,.3);}
+  .note .em{font-size:20px; flex-shrink:0;}
+
+  .mistakes{margin:16px 0;}
+  .mistakes .m-item{
+    display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-top:1px dashed var(--line);
+  }
+  .mistakes .m-item:first-child{border-top:none;}
+
+  /* Homework */
+  .hw{
+    margin-top:26px; border-radius:14px; overflow:hidden;
+    border:1px solid rgba(52,211,153,.35); background:rgba(52,211,153,.05);
+  }
+  .hw-top{
+    background:rgba(52,211,153,.14); padding:12px 18px; display:flex; align-items:center; gap:10px;
+    font-family:'Cairo',sans-serif; font-weight:700; color:var(--mint); font-size:15px;
+  }
+  .hw-body{padding:16px 18px;}
+  .hw ol{margin:0; padding-inline-start:20px;}
+  .hw li{margin:8px 0; color:#dfe8f0;}
+  .hw li b{color:#fff;}
+
+  /* Final project */
+  .project{
+    margin-top:70px;
+    border-radius:22px; overflow:hidden; position:relative;
+    border:1px solid rgba(255,212,59,.4);
+    background:linear-gradient(160deg, rgba(255,212,59,.06), rgba(75,139,190,.06));
+  }
+  .project-top{
+    padding:32px 30px 10px; text-align:center;
+  }
+  .project-top .tag{
+    font-family:'Fira Code',monospace; color:var(--py-yellow); font-size:13px; letter-spacing:1px;
+  }
+  .project-top h2{
+    font-family:'Cairo',sans-serif; font-weight:900; font-size:clamp(24px,4vw,34px); margin:10px 0;
+    color:#fff;
+  }
+  .project-top p{color:var(--muted); max-width:600px; margin:0 auto;}
+  .project-body{padding:10px 30px 34px;}
+  .req-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:20px 0;}
+  .req-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:14px; padding:16px;
+  }
+  .req-card .num{font-family:'Fira Code'; color:var(--py-blue-bright); font-size:12px;}
+  .req-card h4{font-family:'Cairo'; margin:6px 0; font-size:15px; color:#fff;}
+  .req-card p{font-size:13.5px; color:var(--muted); margin:0;}
+
+  footer{
+    text-align:center; padding:50px 20px 20px; color:var(--muted); font-size:13px; position:relative; z-index:1;
+  }
+  footer .logo{font-family:'Cairo',sans-serif; font-weight:800; color:var(--py-yellow); font-size:16px;}
+
+  @media (max-width:600px){
+    .win-body{padding:20px 16px;}
+    .lesson-head h2{font-size:19px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="bg-code" aria-hidden="true">
+  <span style="top:0; right:4%;">def main():
+    if x > 0:
+        print(x)
+while True:
+    break</span>
+  <span style="top:40%; right:60%; animation-delay:-14s;">import random
+for i in range(10):
+    total += i
+return total</span>
+  <span style="top:75%; right:20%; animation-delay:-27s;">class Robot:
+    def __init__(self):
+        self.age = 0
+print("Hello")</span>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="badge">🐍 &nbsp;Mostafa_Mahmoud &nbsp;·&nbsp; السلسلة الأولى</div>
+    <h1>رحلتك الكاملة<br>في تعلّم بايثون</h1>
+    <p class="sub">١١ درساً مبسّطاً من الصفر حتى الحلقات التكرارية، مع أمثلة عملية وواجبات بعد كل درس، وتُختم برحلة تخرّج تجمع كل ما تعلمته في مشروع واحد.</p>
+    <div class="hero-stats">
+      <div class="stat-chip"><b>11</b><span>درساً</span></div>
+      <div class="stat-chip"><b>27+</b><span>مثال عملي</span></div>
+      <div class="stat-chip"><b>1</b><span>مشروع تخرّج</span></div>
+    </div>
+  </section>
+
+  <!-- TOC -->
+  <div class="toc">
+    <h3>📑 فهرس الدروس</h3>
+    <div class="toc-grid">
+      <a href="#l1"><span class="n">1</span> ما هو بايثون؟</a>
+      <a href="#l2"><span class="n">2</span> المتغيرات وأنواع البيانات</a>
+      <a href="#l3"><span class="n">3</span> إدخال البيانات input()</a>
+      <a href="#l4"><span class="n">4</span> العمليات الحسابية</a>
+      <a href="#l5"><span class="n">5</span> التعليقات في الكود</a>
+      <a href="#l6"><span class="n">6</span> الشرط if</a>
+      <a href="#l7"><span class="n">7</span> الشرط الثنائي if...else</a>
+      <a href="#l8"><span class="n">8</span> العوامل المنطقية and/or</a>
+      <a href="#l9"><span class="n">9</span> المسافة البادئة Indentation</a>
+      <a href="#l10"><span class="n">10</span> الشرط المتعدد elif</a>
+      <a href="#l11"><span class="n">11</span> التكرار while</a>
+      <a href="#project"><span class="n">🎓</span> مشروع التخرّج</a>
+    </div>
+  </div>
+
+  <!-- LESSON 1 -->
+  <div class="lesson" id="l1">
+    <div class="win">
+      <div class="win-top"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="fname">lesson_01.py</span></div>
+      <div class="win-body">
+        <div class="lesson-head"><div class="lesson-num">01</div><h2>ما هو بايثون؟ <span class="icon">🐍</span></h2></div>
+        <div class="goal">🎯 <div><b>هدف الدرس:</b> نتعرّف على لغة بايثون، ولماذا تُعتبر من أفضل اللغات لتعلّم البرمجة، ونكتب أول برنامج لنا.</div></div>
+
+        <h3 class="sec">ما هي لغة بايثون؟</h3>
+        <p>بايثون <code class="pill">Python</code> لغة برمجة عالية المستوى، سهلة التعلم وقراءة الكود فيها أقرب إلى اللغة الإنجليزية العادية، وهي مفتوحة المصدر بمعنى أن أي شخص يمكنه استخدامها وتطويرها مجاناً.</p>
+
+        <h3 class="sec">لماذا نختار بايثون؟</h3>
+        <table class="cmp">
+          <tr><th>الميزة</th><th>لماذا تهمّك</th></tr>
+          <tr><td>سهولة الكتابة والقراءة</td><td>تركّز على حل المشكلة لا على تفاصيل اللغة</td></tr>
+          <tr><td>تعمل على كل الأنظمة</td><td>ويندوز، ماك، لينكس، وحتى المتصفح</td></tr>
+          <tr><td>مكتبات جاهزة وضخمة</td><td>توفر عليك إعادة اختراع العجلة</td></tr>
+          <tr><td>استخدامات متعددة</td><td>ذكاء اصطناعي، تطوير ويب، تحليل بيانات، ألعاب</td></tr>
+        </table>
+
+        <h3 class="sec">أول برنامج لنا</h3>
+        <p>كل لغة برمجة تبدأ بتعليم الحاسوب طباعة عبارة ترحيبية، وفي بايثون نستخدم الدالة <code class="pill">print()</code>:</p>
+        <pre class="code">print(<span class="str">"مرحباً بالعالم"</span>)</pre>
+        <div class="output">مرحباً بالعالم</div>
+        <div class="note">💡 <div>لاحظ أن النص محاط بعلامتَي تنصيص <code class="pill">" "</code>، وهذا إلزامي في بايثون لأي نص تريد طباعته.</div></div>
+
+        <h3 class="sec">بايثون مقابل لغات أخرى</h3>
+        <table class="cmp">
+          <tr><th></th><th>بايثون</th><th>لغات أخرى (مثل ++C)</th></tr>
+          <tr><td>سهولة التعلم</td><td>سهلة جداً</td><td>أصعب قليلاً</td></tr>
+          <tr><td>عدد الأسطر</td><td>أقل</td><td>أكثر</td></tr>
+          <tr><td>التركيز</td><td>على الفكرة</td><td>على التفاصيل التقنية</td></tr>
+        </table>
+
+        <div class="note">✅ <div><b>خلاصة الدرس:</b> بايثون لغة رائعة للمبتدئين والمحترفين على حدّ سواء، وهي بداية قوية جداً لدخول عالم البرمجة.</div></div>
+
+        <div class="hw">
+          <div class="hw-top">📝 واجب الدرس الأول</div>
+          <div class="hw-body">
+            <ol>
+              <li>اكتب برنامجاً يطبع <b>اسمك الكامل</b> على الشاشة باستخدام <code class="pill">print()</code>.</li>
+              <li>اطبع ثلاث جمل منفصلة: اسمك، مدينتك، وهوايتك المفضلة (كل جملة بأمر <code class="pill">print</code> مستقل).</li>
+              <li><b>تحدٍّ:</b> ابحث عن كيفية طباعة عبارتين في نفس السطر باستخدام أمر <code class="pill">print</code> واحد فقط.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 2 -->
+  <div class="lesson" id="l2">
+    <div class="win">
+      <div class="win-top"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="fname">lesson_02.py</span></div>
+      <div class="win-body">
+        <div class="lesson-head"><div class="lesson-num">02</div><h2>المتغيرات وأنواع البيانات <span class="icon">📦</span></h2></div>
+        <div class="goal">🎯 <div><b>هدف الدرس:</b> نتعلّم ما هو المتغيّر، وكيف نخزّن قيماً مختلفة فيه، وما هي الأنواع الأساسية للبيانات في بايثون.</div></div>
+
+        <h3 class="sec">ما هو المتغيّر؟</h3>
+        <p>المتغيّر هو مكان في ذاكرة الحاسوب نُخزّن فيه قيمة يمكن تغييرها لاحقاً. يُنشأ المتغيّر في بايثون بمجرد إعطائه اسماً وتخزين قيمة فيه، دون الحاجة لتحديد نوعه مسبقاً كما في لغات أخرى.</p>
+        <pre class="code">name = <span class="str">"Ali"</span>   <span class="cm"># نص (سلسلة نصية)</span>
+age  = <span class="num">15</span>       <span class="cm"># عدد صحيح</span>
+pi   = <span class="num">3.14</span>     <span class="cm"># عدد عشري</span></pre>
+
+        <h3 class="sec">أنواع البيانات الأساسية</h3>
+        <table class="cmp">
+          <tr><th>النوع</th><th>الرمز</th><th>مثال</th><th>الوصف</th></tr>
+          <tr><td>عدد صحيح</td><td><code class="pill">int</code></td><td>42</td><td>أعداد بدون فواصل عشرية</td></tr>
+          <tr><td>عدد عشري</td><td><code class="pill">float</code></td><td>2.75</td><td>أعداد تحتوي على كسور عشرية</td></tr>
+          <tr><td>نص</td><td><code class="pill">str</code></td><td>"بايثون"</td><td>حروف أو كلمات أو جمل</td></tr>
+          <tr><td>منطقي</td><td><code class="pill">bool</code></td><td>True</td><td>صحيح أو خطأ فقط</td></tr>
+        </table>
+
+        <div class="note">💡 <div>يمكنك معرفة نوع أي متغيّر باستخدام الدالة <code class="pill">type(x)</code>، وهي أداة مفيدة جداً أثناء التعلّم.</div></div>
+
+        <div class="note"><b style="color:#fff">✅ خلاصة:</b><div>المتغيّرات تُخزّن البيانات، وكل نوع له استخدامه الخاص. فهم الأنواع هو أساس الكتابة الصحيحة في بايثون.</div></div>
+
+        <div class="hw">
+          <div class="hw-top">📝 واجب الدرس الثاني</div>
+          <div class="hw-body">
+            <ol>
+              <li>أنشئ متغيرات تحمل القيم التالية واطبعها: <b>اسمك</b> - <b>عمرك</b> - <b>وزنك</b> - <b>هل تحب البرمجة (True/False)</b>.</li>
+              <li>استخدم الدالة <code class="pill">type()</code> لطباعة نوع كل متغيّر أنشأته في السؤال السابق.</li>
+              <li><b>تحدٍّ:</b> ماذا يحدث لو كتبت <code class="pill">age = "15"</code> بدلاً من <code class="pill">age = 15</code>؟ جرّب واكتشف الفرق في النوع.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 3 -->
+  <div class="lesson" id="l3">
+    <div class="win">
+      <div class="win-top"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="fname">lesson_03.py</span></div>
+      <div class="win-body">
+        <div class="lesson-head"><div class="lesson-num">03</div><h2>إدخال البيانات من المستخدم <span class="icon">⌨️</span></h2></div>
+        <div class="goal">🎯 <div><b>هدف الدرس:</b> نتعلّم كيف نجعل برنامجنا يتفاعل مع المستخدم ويطلب منه إدخال معلومات.</div></div>
+
+        <h3 class="sec">ما هي الدالة input()‎؟</h3>
+        <p>الدالة <code class="pill">input()</code> تسمح للبرنامج باستقبال بيانات من المستخدم مباشرة أثناء التشغيل.</p>
+        <pre class="code">name = input(<span class="str">"ما اسمك؟ "</span>)
+print(<span class="str">"مرحباً، "</span>, name)</pre>
+        <div class="output">ما اسمك؟ أحمد
+مرحباً،  أحمد</div>
+
+        <h3 class="sec">تحويل النص إلى عدد</h3>
+        <div class="note warn">⚠️ <div><b>ملاحظة مهمة:</b> كل ما يكتبه المستخدم عبر <code class="pill">input()</code> يُعتبر دائماً نصاً <code class="pill">str</code>، حتى لو كتب رقماً!</div></div>
+        <p>لتحويل الناتج إلى عدد صحيح نستخدم <code class="pill">int()</code>:</p>
+        <pre class="code">age = int(input(<span class="str">"أدخل عمرك: "</span>))</pre>
+
+        <h3 class="sec">متى نستخدم كل دالة؟</h3>
+        <table class="cmp">
+          <tr><th>الدالة</th><th>الاستخدام</th></tr>
+          <tr><td><code class="pill">print()</code></td><td>لعرض البيانات للمستخدم (تتحدّث)</td></tr>
+          <tr><td><code class="pill">input()</code></td><td>لإدخال البيانات من المستخدم (تستمع)</td></tr>
+        </table>
+
+        <h3 class="sec">تمرين تطبيقي: لاعبي كأس العالم ⚽</h3>
+        <p>اكتب برنامجاً يطلب من المستخدم اسم لاعبه المفضل، منتخبه، عمره، ومركزه في الملعب، ثم يعرضها جميعاً.</p>
+
+        <div class="hw">
+          <div class="hw-top">📝 واجب الدرس الثالث</div>
+          <div class="hw-body">
+            <ol>
+              <li>اكتب برنامجاً يطلب اسم المستخدم ومدينته، ثم يطبع جملة ترحيبية تجمع الاثنين.</li>
+              <li>اطلب من المستخدم إدخال عمره كعدد صحيح باستخدام <code class="pill">int(input())</code> ثم اطبع "بعد 10 سنوات سيكون عمرك كذا".</li>
+              <li><b>تحدٍّ:</b> اطلب عدد أهداف لاعب كرة القدم المفضل لديك في كأس العالم، ثم اطبع الرقم بعد إضافة هدفين إضافيين.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 4 -->
+  <div class="lesson" id="l4">
+    <div class="win">
+      <div class="win-top"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="fname">lesson_04.py</span></div>
+      <div class="win-body">
+        <div class="lesson-head"><div class="lesson-num">04</div><h2>العمليات الحسابية <span class="icon">🧮</span></h2></div>
+        <div class="goal">🎯 <div><b>هدف الدرس:</b> نتعلّم كيف نجري العمليات الحسابية باستخدام بايثون مثل الجمع والطرح والضرب والقسمة.</div></div>
+
+        <table class="cmp">
+          <tr><th>العملية</th><th>الرمز</th><th>مثال</th></tr>
+          <tr><td>الجمع</td><td><code class="pill">+</code></td><td>5 + 3</td></tr>
+          <tr><td>الطرح</td><td><code class="pill">-</code></td><td>8 - 2</td></tr>
+          <tr><td>الضرب</td><td><code class="pill">*</code></td><td>4 * 3</td></tr>
+          <tr><td>القسمة</td><td><code class="pill">/</code></td><td>10 / 2</td></tr>
+          <tr><td>باقي القسمة</td><td><code class="pill">%</code></td><td>10 % 3 → 1</td></tr>
+          <tr><td>الأُس</td><td><code class="pill">**</code></td><td>2 ** 3 → 8</td></tr>
+        </table>
+
+        <div class="note warn">⚠️ <div>عملية القسمة <code class="pill">/</code> في بايثون تُعيد دائماً عدداً عشرياً، حتى لو كانت النتيجة قابلة للقسمة تماماً، مثل <code class="pill">10 / 2</code> التي تُعطي <code class="pill">5.0</code>.</div></div>
+
+        <h3 class="sec">مثال عملي</h3>
+        <pre class="code">a = <span class="num">12</span>
+b = <span class="num">4</span>
+print(<span class="str">"الجمع ="</span>, a + b)
+print(<span class="str">"الطرح ="</span>, a - b)
+print(<span class="str">"الضرب ="</span>, a * b)
+print(<span class="str">"القسمة ="</span>, a / b)</pre>
+        <div class="output">الجمع = 16
+الطرح = 8
+الضرب = 48
+القسمة = 3.0</div>
+
+        <h3 class="sec">حساب عمر بعد سنوات</h3>
+        <pre class="code">age = int(input(<span class="str">"أدخل عمرك: "</span>))
+future_age = age + <span class="num">5</span>
+print(<span class="str">"عمرك بعد 5 سنوات هو:"</span>, future_age)</pre>
+
+        <div class="hw">
+          <div class="hw-top">📝 واجب الدرس الرابع</div>
+          <div class="hw-body">
+            <ol>
+              <li>اطلب من المستخدم إدخال عدد أهداف اللاعب الحالي، واطبع عدد الأهداف إذا سجّل هدفين إضافيين.</li>
+              <li>اطلب من المستخدم عدد المباريات وعدد الأهداف، ثم احسب <b>معدّل الأهداف في كل مباراة</b> باستخدام القسمة.</li>
+              <li><b>تحدٍّ:</b> اكتب برنامجاً يطلب عدداً، ثم يطبع هل هذا العدد <b>زوجي</b> أو <b>فردي</b> باستخدام عامل باقي القسمة <code class="pill">%</code> (ستحتاج لاحقاً درس الشروط لإكمال المنطق، لكن احسب الباقي فقط الآن).</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 5 -->
+  <div class="lesson" id="l5">
+    <div class="win">
+      <div class="win-top"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="fname">lesson_05.py</span></div>
+      <div class="win-body">
+        <div class="lesson-head"><div class="lesson-num">05</div><h2>التعليقات في بايثون <span class="icon">💬</span></h2></div>
+        <div class="goal">🎯 <div><b>هدف الدرس:</b> نتعلّم كيف نكتب تعليقات داخل الكود لشرح ما نقوم به، مما يجعله سهل الفهم لنا وللآخرين.</div></div>
+
+        <p>التعليقات هي جُمل داخل الكود لا تُنفَّذ من طرف البرنامج، بل تُستخدم فقط لشرح ما يفعله الكود للمبرمج ولأي شخص آخر يقرأه لاحقاً.</p>
+
+        <h3 class="sec">نوعا التعليقات</h3>
+        <pre class="code"><span class="cm"># تعليق من سطر واحد</span>
+name = input(<span class="str">"أدخل اسمك: "</span>)  <span class="cm"># يطلب اسم المستخدم</span>
+
+<span class="cm">"""
+تعليق متعدد الأسطر
+يُستعمل لكتابة شرح طويل
+على عدة أسطر
+"""</span></pre>
+
+        <h3 class="sec">مثال: حساب مساحة المستطيل</h3>
+        <pre class="code"><span class="cm"># برنامج لحساب مساحة المستطيل</span>
+<span class="cm"># الصيغة: المساحة = الطول × العرض</span>
+length = int(input(<span class="str">"أدخل الطول: "</span>))  <span class="cm"># إدخال الطول</span>
+width  = int(input(<span class="str">"أدخل العرض: "</span>))  <span class="cm"># إدخال العرض</span>
+area = length * width               <span class="cm"># حساب المساحة</span>
+print(<span class="str">"المساحة ="</span>, area)              <span class="cm"># عرض النتيجة</span></pre>
+
+        <h3 class="sec">نصائح لكتابة تعليقات جيدة</h3>
+        <table class="cmp">
+          <tr><td>✅ اشرح "لماذا" وليس فقط "ماذا"</td></tr>
+          <tr><td>✅ اجعلها قصيرة وواضحة</td></tr>
+          <tr><td>✅ حدّثها كلما غيّرت الكود</td></tr>
+          <tr><td>✅ اكتبها بالعربية أو الإنجليزية، المهم أن تكون مفهومة</td></tr>
+        </table>
+
+        <div class="hw">
+          <div class="hw-top">📝 واجب الدرس الخامس</div>
+          <div class="hw-body">
+            <ol>
+              <li>خذ برنامج "حساب عمر بعد 5 سنوات" من الدرس الرابع وأضف تعليقاً واضحاً فوق كل سطر يشرح وظيفته.</li>
+              <li>اكتب برنامجاً لحساب محيط مربع (المحيط = الضلع × 4)، مع تعليق متعدد الأسطر في الأعلى يشرح فكرة البرنامج.</li>
+              <li><b>تحدٍّ:</b> ابحث عن الفرق بين التعليق العادي <code class="pill">#</code> والـ docstring متعدد الأسطر، ولماذا يُفضَّل الأخير لشرح الدوال.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 6 -->
+  <div class="lesson" id="l6">
+    <div class="win">
+      <div class="win-top"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="fname">lesson_06.py</span></div>
+      <div class="win-body">
+        <div class="lesson-head"><div class="lesson-num">06</div><h2>الشروط if <span class="icon">🔀</span></h2></div>
+        <div class="goal">🎯 <div><b>هدف الدرس:</b> نتعلّم كيف نتحكّم في تنفيذ الأوامر حسب تحقّق شرط معيّن.</div></div>
+
+        <p>الشرط هو عبارة عن سؤال منطقي، إجابته إما <code class="pill">True</code> (صحيحة) أو <code class="pill">False</code> (خاطئة).</p>
+
+        <h3 class="sec">الصيغة الأساسية</h3>
+        <pre class="code"><span class="kw">if</span> الشرط:
+    <span class="cm"># أوامر تُنفَّذ إذا كان الشرط صحيحاً</span>
+    print(<span class="str">"تم تنفيذ الشرط"</span>)</pre>
+        <div class="note">💡 <div>يجب وضع نقطتين <code class="pill">:</code> بعد الشرط، ثم كتابة الأوامر في سطر جديد مع ترك مسافة بادئة (إزاحة).</div></div>
+
+        <h3 class="sec">مثال: التحقق من العمر</h3>
+        <pre class="code">age = int(input(<span class="str">"أدخل عمرك: "</span>))
+<span class="kw">if</span> age >= <span class="num">18</span>:
+    print(<span class="str">"أنت بالغ."</span>)
+    print(<span class="str">"شكراً لك"</span>)</pre>
+        <div class="output">أدخل عمرك: 20
+أنت بالغ.
+شكراً لك</div>
+
+        <h3 class="sec">رموز المقارنة</h3>
+        <table class="cmp">
+          <tr><th>الرمز</th><th>المعنى</th><th>مثال</th></tr>
+          <tr><td><code class="pill">==</code></td><td>يساوي</td><td>5 == 5 → True</td></tr>
+          <tr><td><code class="pill">!=</code></td><td>لا يساوي</td><td>5 != 3 → True</td></tr>
+          <tr><td><code class="pill">&gt;</code></td><td>أكبر من</td><td>8 &gt; 4 → True</td></tr>
+          <tr><td><code class="pill">&lt;</code></td><td>أصغر من</td><td>2 &lt; 7 → True</td></tr>
+          <tr><td><code class="pill">&gt;=</code></td><td>أكبر أو يساوي</td><td>6 &gt;= 6 → True</td></tr>
+          <tr><td><code class="pill">&lt;=</code></td><td>أصغر أو يساوي</td><td>3 &lt;= 5 → True</td></tr>
+        </table>
+
+        <div class="note warn">⚠️ <div>خطأ شائع جداً عند المبتدئين: استخدام علامة <code class="pill">=</code> (تسند قيمة) بدلاً من <code class="pill">==</code> (تقارن قيمتين).</div></div>
+
+        <div class="hw">
+          <div class="hw-top">📝 واجب الدرس السادس</div>
+          <div class="hw-body">
+            <ol>
+              <li>اكتب برنامجاً يطلب عددًا، ويطبع "العدد موجب" فقط إذا كان أكبر من صفر.</li>
+              <li>اكتب برنامجاً يطلب علامة الطالب، ويطبع "ممتاز" فقط إذا كانت العلامة أكبر من أو تساوي 18 من 20.</li>
+              <li><b>تحدٍّ:</b> اكتب برنامجاً يتحقق إن كان العدد المُدخل قابلاً للقسمة على 5 (استخدم <code class="pill">%</code>).</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 7 -->
+  <div class="lesson" id="l7">
+    <div class="win">
+      <div class="win-top"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="fname">lesson_07.py</span></div>
+      <div class="win-body">
+        <div class="lesson-head"><div class="lesson-num">07</div><h2>الشرط الثنائي if...else <span class="icon">⚖️</span></h2></div>
+        <div class="goal">🎯 <div><b>هدف الدرس:</b> نتعلّم استخدام if...else لاتخاذ قرار من بين خيارين، بناءً على تحقّق شرط معيّن أو عدم تحقّقه.</div></div>
+
+        <p>الشرط الثنائي يسمح للبرنامج باتخاذ أحد قرارين: إذا تحقّق الشرط تُنفَّذ أوامر <code class="pill">if</code>، وإذا لم يتحقّق تُنفَّذ أوامر <code class="pill">else</code> تلقائياً.</p>
+
+        <pre class="code">age = int(input(<span class="str">"أدخل عمرك: "</span>))
+<span class="kw">if</span> age >= <span class="num">18</span>:
+    print(<span class="str">"أنت بالغ."</span>)
+<span class="kw">else</span>:
+    print(<span class="str">"أنت قاصر."</span>)</pre>
+
+        <div class="note">💡 <div>عند استخدام <code class="pill">else</code> لا تحتاج إلى شرط آخر، فهي تُنفَّذ تلقائياً عندما لا يتحقق شرط <code class="pill">if</code>.</div></div>
+
+        <h3 class="sec">مثال: النجاح في الامتحان</h3>
+        <pre class="code">mark = int(input(<span class="str">"أدخل علامتك: "</span>))
+<span class="kw">if</span> mark >= <span class="num">10</span>:
+    print(<span class="str">"مبروك، لقد نجحت!"</span>)
+<span class="kw">else</span>:
+    print(<span class="str">"حاول مرة أخرى"</span>)</pre>
+
+        <h3 class="sec">نصائح مفيدة</h3>
+        <table class="cmp">
+          <tr><td>✅ استخدم if...else عندما يكون هناك خياران فقط</td></tr>
+          <tr><td>✅ احرص على كتابة نقطتين بعد if و else</td></tr>
+          <tr><td>✅ انتبه للمسافات البادئة (Indentation)</td></tr>
+          <tr><td>✅ جرّب أكثر من قيمة للتأكد من عمل البرنامج بشكل صحيح</td></tr>
+        </table>
+
+        <div class="hw">
+          <div class="hw-top">📝 واجب الدرس السابع</div>
+          <div class="hw-body">
+            <ol>
+              <li>اكتب برنامجاً يطلب عدداً ويطبع "زوجي" أو "فردي" باستخدام if...else وعامل <code class="pill">%</code>.</li>
+              <li>اكتب برنامجاً يطلب درجة حرارة، ويطبع "الجو حار" إذا كانت أكبر من 30، وإلا "الجو معتدل أو بارد".</li>
+              <li><b>تحدٍّ:</b> اطلب كلمة مرور من المستخدم، وقارنها بكلمة سرّ ثابتة كتبتها في الكود، واطبع "دخول ناجح" أو "كلمة سرّ خاطئة".</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 8 -->
+  <div class="lesson" id="l8">
+    <div class="win">
+      <div class="win-top"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="fname">lesson_08.py</span></div>
+      <div class="win-body">
+        <div class="lesson-head"><div class="lesson-num">08</div><h2>العوامل المنطقية and و or <span class="icon">🔗</span></h2></div>
+        <div class="goal">🎯 <div><b>هدف الدرس:</b> نتعلّم كيف نتحقق من أكثر من شرط في نفس الوقت باستخدام عاملَي and و or.</div></div>
+
+        <table class="cmp">
+          <tr><th>العامل</th><th>الشرط اللازم لتحقّقه</th></tr>
+          <tr><td><code class="pill">and</code></td><td>يجب أن تكون <b>جميع</b> الشروط صحيحة</td></tr>
+          <tr><td><code class="pill">or</code></td><td>يكفي أن يكون <b>شرط واحد فقط</b> صحيحاً</td></tr>
+        </table>
+
+        <h3 class="sec">مثال and</h3>
+        <pre class="code">age = int(input(<span class="str">"أدخل عمرك: "</span>))
+<span class="kw">if</span> age >= <span class="num">18</span> <span class="kw">and</span> age <= <span class="num">60</span>:
+    print(<span class="str">"يمكنك المشاركة"</span>)</pre>
+
+        <h3 class="sec">مثال or</h3>
+        <pre class="code">day = input(<span class="str">"أدخل اليوم: "</span>)
+<span class="kw">if</span> day == <span class="str">"الجمعة"</span> <span class="kw">or</span> day == <span class="str">"السبت"</span>:
+    print(<span class="str">"إنه يوم عطلة"</span>)</pre>
+
+        <div class="note">💡 <div>يمكن الجمع بين and وعوامل المقارنة مثل <code class="pill">&gt;=</code> و <code class="pill">&lt;=</code> للتحقق من نطاق كامل من القيم.</div></div>
+
+        <div class="hw">
+          <div class="hw-top">📝 واجب الدرس الثامن</div>
+          <div class="hw-body">
+            <ol>
+              <li>اكتب برنامجاً يتحقق: إذا كان عمرك بين 18 و30 سنة (شاملاً)، اطبع "أنت مؤهل للمشاركة".</li>
+              <li>اكتب برنامجاً يطلب حالة الطقس (ممطر/مشمس) والحرارة، ويطبع "خذ مظلة" إذا كان ممطراً <b>أو</b> الحرارة أقل من 10.</li>
+              <li><b>تحدٍّ:</b> اكتب برنامجاً يقبل الطالب في مسابقة إذا كان عمره أكبر من 15 <b>و</b> علامته أكبر من 15 من 20 معاً.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 9 -->
+  <div class="lesson" id="l9">
+    <div class="win">
+      <div class="win-top"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="fname">lesson_09.py</span></div>
+      <div class="win-body">
+        <div class="lesson-head"><div class="lesson-num">09</div><h2>المسافة البادئة Indentation <span class="icon">📐</span></h2></div>
+        <div class="goal">🎯 <div><b>هدف الدرس:</b> نتعلّم أهمية المسافة البادئة في بايثون، ولماذا هي جزء أساسي من بنية الكود وليست مجرد شكل.</div></div>
+
+        <p>المسافة البادئة هي فراغات في بداية السطر، تُستخدم لإخبار بايثون أن هذه الأوامر تتبع شرطاً أو حلقة تكرارية. في بايثون، هذه المسافة <b>ليست شكلية</b>، بل جزء من بناء الكود نفسه.</p>
+
+        <div class="note">💡 <div>استخدم دائماً 4 مسافات (الأفضل) أو تبويب واحد <code class="pill">Tab</code> في بداية كل سطر تابع، ولا تخلط بينهما في نفس البرنامج.</div></div>
+
+        <table class="cmp">
+          <tr><th>✅ صحيح</th><th>❌ خاطئ</th></tr>
+        </table>
+        <pre class="code"><span class="kw">if</span> age >= <span class="num">18</span>:
+    print(<span class="str">"أنت بالغ"</span>)
+    print(<span class="str">"مرحباً بك"</span>)</pre>
+        <pre class="code"><span class="kw">if</span> age >= <span class="num">18</span>:
+print(<span class="str">"أنت بالغ"</span>)   <span class="cm"># لا توجد مسافة بادئة ← خطأ</span></pre>
+
+        <div class="note warn">⚠️ <div>الخطأ الذي سيظهر عند نسيان المسافة البادئة:<br><code class="pill">IndentationError: expected an indented block after 'if' statement</code></div></div>
+
+        <h3 class="sec">نصائح سريعة</h3>
+        <table class="cmp">
+          <tr><td>✅ استخدم دائماً 4 مسافات لكل مستوى</td></tr>
+          <tr><td>✅ لا تخلط بين المسافات (Spaces) والتبويب (Tab)</td></tr>
+          <tr><td>✅ حافظ على نفس عدد المسافات داخل نفس المستوى</td></tr>
+        </table>
+
+        <div class="hw">
+          <div class="hw-top">📝 واجب الدرس التاسع</div>
+          <div class="hw-body">
+            <ol>
+              <li>خذ أي برنامج كتبته سابقاً واحذف مسافاته البادئة عمداً، شغّله وسجّل رسالة الخطأ التي ظهرت.</li>
+              <li>اكتب برنامجاً يطلب رقماً ويطبع "الرقم زوجي" أو "الرقم فردي"، مع الانتباه التام للمسافات البادئة بعد if و else.</li>
+              <li><b>تحدٍّ:</b> اكتب شرطاً متداخلاً (if داخل if آخر) والتزم بمضاعفة المسافة البادئة في المستوى الداخلي.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 10 -->
+  <div class="lesson" id="l10">
+    <div class="win">
+      <div class="win-top"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="fname">lesson_10.py</span></div>
+      <div class="win-body">
+        <div class="lesson-head"><div class="lesson-num">10</div><h2>الشرط المتعدد if...elif...else <span class="icon">🧭</span></h2></div>
+        <div class="goal">🎯 <div><b>هدف الدرس:</b> نتعلّم فحص أكثر من حالة واحدة عندما يكون لدينا أكثر من خيارَين ممكنين.</div></div>
+
+        <p>نبدأ بـ <code class="pill">if</code> للحالة الأولى، ثم <code class="pill">elif</code> لكل حالة إضافية، وننهي بـ <code class="pill">else</code> للحالة الافتراضية الأخيرة. يتم تنفيذ أول شرط صحيح فقط، ثم يتوقف البرنامج عن فحص باقي الشروط.</p>
+
+        <h3 class="sec">مثال: تقدير الطالب</h3>
+        <pre class="code">grade = int(input(<span class="str">"أدخل درجتك: "</span>))
+<span class="kw">if</span> grade >= <span class="num">90</span>:
+    print(<span class="str">"تقديرك: ممتاز 🌟"</span>)
+<span class="kw">elif</span> grade >= <span class="num">75</span>:
+    print(<span class="str">"تقديرك: جيد جداً 👍"</span>)
+<span class="kw">elif</span> grade >= <span class="num">60</span>:
+    print(<span class="str">"تقديرك: جيد 🙂"</span>)
+<span class="kw">else</span>:
+    print(<span class="str">"تقديرك: ضعيف 😕"</span>)</pre>
+
+        <table class="cmp">
+          <tr><th>الدرجة</th><th>التقدير</th></tr>
+          <tr><td>90 - 100</td><td>ممتاز</td></tr>
+          <tr><td>75 - 89</td><td>جيد جداً</td></tr>
+          <tr><td>60 - 74</td><td>جيد</td></tr>
+          <tr><td>أقل من 60</td><td>ضعيف</td></tr>
+        </table>
+
+        <div class="mistakes">
+          <div class="m-item">⚠️ <div><b>نسيان else:</b> قد لا تظهر أي نتيجة إذا لم يتحقق أي شرط.</div></div>
+          <div class="m-item">⚠️ <div><b>ترتيب خاطئ للشروط:</b> وضع شرط واسع في البداية يمنع الوصول لباقي الشروط الأدق.</div></div>
+        </div>
+
+        <div class="hw">
+          <div class="hw-top">📝 واجب الدرس العاشر</div>
+          <div class="hw-body">
+            <ol>
+              <li>اكتب برنامجاً يطلب عدداً من 1 إلى 7 ويطبع اسم اليوم المقابل له (1=الأحد ... 7=السبت).</li>
+              <li>وسّع البرنامج ليطبع "رقم غير صالح" إذا أدخل المستخدم رقماً خارج هذا النطاق.</li>
+              <li><b>تحدٍّ:</b> اكتب برنامجاً لتصنيف عمر شخص: طفل (أقل من 13)، مراهق (13-19)، بالغ (20-59)، كبير السن (60 فأكثر).</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 11 -->
+  <div class="lesson" id="l11">
+    <div class="win">
+      <div class="win-top"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span class="fname">lesson_11.py</span></div>
+      <div class="win-body">
+        <div class="lesson-head"><div class="lesson-num">11</div><h2>التكرار Loops باستخدام while <span class="icon">🔁</span></h2></div>
+        <div class="goal">🎯 <div><b>هدف الدرس:</b> نتعلّم كيف نُكرّر تنفيذ نفس الأوامر عدة مرات ما دام شرط معيّن صحيحاً.</div></div>
+
+        <p>نستخدم <code class="pill">while</code> عندما لا نعرف عدد التكرارات مسبقاً، ونريد أن يتوقف التكرار تلقائياً عندما يصبح شرط معيّن خاطئاً.</p>
+
+        <h3 class="sec">مثال 1: عدّ من 1 إلى 5</h3>
+        <pre class="code">i = <span class="num">1</span>
+<span class="kw">while</span> i <= <span class="num">5</span>:
+    print(i)
+    i = i + <span class="num">1</span>  <span class="cm"># نزيد كل مرة</span></pre>
+        <div class="output">1
+2
+3
+4
+5</div>
+
+        <h3 class="sec">مثال 2: جمع الأعداد حتى يدخل المستخدم 0</h3>
+        <pre class="code">total = <span class="num">0</span>
+number = int(input(<span class="str">"أدخل عدداً (0 للخروج): "</span>))
+<span class="kw">while</span> number != <span class="num">0</span>:
+    total = total + number
+    number = int(input(<span class="str">"أدخل عدداً (0 للخروج): "</span>))
+print(<span class="str">"المجموع ="</span>, total)</pre>
+
+        <div class="mistakes">
+          <div class="m-item">⚠️ <div><b>نسيان تغيير الشرط داخل الحلقة:</b> سيؤدي إلى حلقة لا نهائية.</div></div>
+          <div class="m-item">⚠️ <div><b>استخدام شرط خاطئ:</b> قد يجعل الحلقة لا تعمل أبداً.</div></div>
+          <div class="m-item">⚠️ <div><b>استخدام <code class="pill">=</code> بدلاً من <code class="pill">==</code>:</b> للمقارنة داخل الشرط.</div></div>
+        </div>
+
+        <h3 class="sec">نصائح ذهبية</h3>
+        <table class="cmp">
+          <tr><td>✅ فكّر دائماً: ما الذي سيغيّر الشرط داخل الحلقة؟</td></tr>
+          <tr><td>✅ اختبر برنامجك بقيم مختلفة</td></tr>
+          <tr><td>✅ راقب النتائج باستخدام print للمتابعة</td></tr>
+        </table>
+
+        <div class="hw">
+          <div class="hw-top">📝 واجب الدرس الحادي عشر</div>
+          <div class="hw-body">
+            <ol>
+              <li>اكتب برنامجاً يطلب من المستخدم إدخال كلمة سرّ حتى يدخل الكلمة الصحيحة "python2025"، ثم يطبع "تم الدخول بنجاح".</li>
+              <li>اكتب حلقة while تطبع جدول ضرب العدد 5 من 1 إلى 10.</li>
+              <li><b>تحدٍّ:</b> اكتب برنامجاً يطلب أعداداً من المستخدم ويحسب عددها ومجموعها ومتوسطها، ويتوقف عند إدخال الرقم -1.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL PROJECT -->
+  <div class="project" id="project">
+    <div class="project-top">
+      <div class="tag">// FINAL_PROJECT.py</div>
+      <h2>🎓 مشروع التخرّج: نظام تقييم الطالب الذكي</h2>
+      <p>مشروع شامل يجمع كل ما تعلمته في الدروس الـ11: المتغيرات، الإدخال، العمليات الحسابية، الشروط، العوامل المنطقية، والتكرار — في برنامج واحد حقيقي.</p>
+    </div>
+    <div class="project-body">
+
+      <h3 class="sec">🎯 فكرة المشروع</h3>
+      <p>اكتب برنامجاً يقوم بدور "نظام تقييم" لطالب: يجمع درجاته في عدة مواد باستخدام حلقة while (يتوقف عندما يُدخل الطالب -1)، ثم يحسب المعدل، ويحدد التقدير باستخدام if...elif...else، ويقرر النجاح أو الرسوب باستخدام and/or، مع التزام كامل بقواعد المسافة البادئة والتعليقات الواضحة.</p>
+
+      <h3 class="sec">🧩 خطوات البرنامج المطلوبة</h3>
+      <div class="req-grid">
+        <div class="req-card"><div class="num">STEP_01</div><h4>الترحيب والبيانات الأساسية</h4><p>اطلب اسم الطالب وعمره باستخدام input، وخزّنهما في متغيرات.</p></div>
+        <div class="req-card"><div class="num">STEP_02</div><h4>إدخال الدرجات بحلقة while</h4><p>اطلب درجات المواد واحدة تلو الأخرى، وتوقّف عند إدخال -1.</p></div>
+        <div class="req-card"><div class="num">STEP_03</div><h4>حساب المجموع والمعدل</h4><p>استخدم عمليات الجمع والقسمة لحساب معدل الطالب من كل الدرجات المُدخلة.</p></div>
+        <div class="req-card"><div class="num">STEP_04</div><h4>تحديد التقدير</h4><p>استخدم if...elif...else لتصنيف المعدل: ممتاز / جيد جداً / جيد / ضعيف.</p></div>
+        <div class="req-card"><div class="num">STEP_05</div><h4>قرار النجاح</h4><p>باستخدام and، يُعتبر الطالب ناجحاً فقط إذا كان المعدل ≥ 60 <b>و</b> عدد المواد المُدخلة 3 على الأقل.</p></div>
+        <div class="req-card"><div class="num">STEP_06</div><h4>عرض التقرير النهائي</h4><p>اطبع تقريراً منسقاً يضم: الاسم، عدد المواد، المعدل، التقدير، وحالة النجاح.</p></div>
+      </div>
+
+      <h3 class="sec">💡 تلميح للبداية</h3>
+      <pre class="code">student_name = input(<span class="str">"اسم الطالب: "</span>)
+total = <span class="num">0</span>
+count = <span class="num">0</span>
+
+score = int(input(<span class="str">"أدخل الدرجة (-1 لإنهاء الإدخال): "</span>))
+<span class="kw">while</span> score != <span class="num">-1</span>:
+    total = total + score
+    count = count + <span class="num">1</span>
+    score = int(input(<span class="str">"أدخل الدرجة (-1 لإنهاء الإدخال): "</span>))
+
+<span class="cm"># أكمل من هنا: احسب المعدل، ثم استخدم if/elif/else و and لبناء بقية التقرير</span></pre>
+
+      <div class="note">✅ <div><b>هدف المشروع:</b> ليس فقط أن يعمل البرنامج، بل أن تتدرّب على تركيب عدة مفاهيم معاً في حل مشكلة واقعية واحدة — وهذه هي بداية طريقك كمبرمج حقيقي!</div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="logo">Created By EN/ Mostafa Mahmoud 🐍</div>
+  <div>بالتوفيق للجميع في رحلة تعلّم بايثون</div>
+</footer>
+
+</body>
+</html>
